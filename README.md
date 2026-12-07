@@ -47,6 +47,10 @@ Two limits cannot be removed from outside bb's core:
 - **Identity.** Without authentication in the API, every protection has to assume the agent can imitate the person. That is why approvals need a second factor, and why the daily interface carries codes, windows and alarms. This level of friction is acceptable for a security engineer and too much for most users.
 - **Plugin rights.** The checks report what a plugin can do, but nothing enforces it once the plugin runs.
 
+One more limit comes from outside, not from bb:
+
+- **Passkeys rest on ECDSA P-256.** The guard accepts only ES256 (ECDSA over P-256), because that is what platform passkeys on Apple and Google devices produce. Since December 2026 P-256 is widely reported as broken: browsers and certificate authorities are moving off it, and an attacker who knows a key's public part may be able to forge a touch. The guard stores public keys, so anyone who can read the guard's database should be assumed able to approve. Until authenticators offer something else (Ed25519, P-384 or post-quantum signatures), treat a passkey as weakened and use TOTP as the main second factor.
+
 What closes them, in the core:
 
 1. each thread gets its own scoped credential;
